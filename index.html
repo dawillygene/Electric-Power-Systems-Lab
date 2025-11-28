@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electric Power Systems Lab - Three-Phase Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Source+Sans+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Source Sans Pro', sans-serif; }
+        .heading { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%); }
+        .card-shadow { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        .input-focus:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+        .circuit-line { stroke: #2563eb; stroke-width: 2; fill: none; }
+        .circuit-component { fill: #b45309; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <h1 class="heading text-xl font-bold text-gray-900">Electric Power Systems Lab</h1>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-8">
+                    <a href="index.html" class="text-blue-600 font-medium border-b-2 border-blue-600 pb-1">Three-Phase Systems</a>
+                    <a href="power-factor.html" class="text-gray-600 hover:text-blue-600 transition-colors">Power Factor</a>
+                    <a href="transformer.html" class="text-gray-600 hover:text-blue-600 transition-colors">Transformers</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="gradient-bg text-white py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h1 class="heading text-5xl font-bold mb-6 animate-float">Three-Phase Power Systems Analysis</h1>
+                    <p class="text-xl mb-8 text-blue-100">Interactive tools for analyzing balanced and unbalanced three-phase electrical systems, power calculations, and waveform visualization.</p>
+                    <div class="flex space-x-4">
+                        <button onclick="scrollToCalculator()" class="bg-orange-600 hover:bg-orange-700 px-8 py-3 rounded-lg font-semibold transition-colors">Start Analysis</button>
+                        <a href="#theory" class="border-2 border-white hover:bg-white hover:text-blue-900 px-8 py-3 rounded-lg font-semibold transition-colors">Learn Theory</a>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8">
+                        <svg viewBox="0 0 400 300" class="w-full h-64">
+                            <!-- Three-phase source -->
+                            <circle cx="50" cy="150" r="30" class="circuit-component" opacity="0.8"/>
+                            <text x="50" y="155" text-anchor="middle" fill="white" font-size="12">3φ</text>
+                            
+                            <!-- Lines -->
+                            <line x1="80" y1="120" x2="150" y2="100" class="circuit-line"/>
+                            <line x1="80" y1="150" x2="150" y2="150" class="circuit-line"/>
+                            <line x1="80" y1="180" x2="150" y2="200" class="circuit-line"/>
+                            
+                            <!-- Load -->
+                            <rect x="150" y="80" width="100" height="140" fill="none" stroke="white" stroke-width="2" rx="10"/>
+                            <text x="200" y="155" text-anchor="middle" fill="white" font-size="14">LOAD</text>
+                            
+                            <!-- Power triangle visualization -->
+                            <polygon points="320,50 320,200 420,200" fill="none" stroke="#fbbf24" stroke-width="2"/>
+                            <text x="370" y="180" fill="white" font-size="10" text-anchor="middle">P (Real)</text>
+                            <text x="330" y="120" fill="white" font-size="10" text-anchor="middle">Q (Reactive)</text>
+                            <text x="370" y="220" fill="white" font-size="10" text-anchor="middle">S (Apparent)</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Calculator Section -->
+    <section id="calculator" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="heading text-4xl font-bold text-gray-900 mb-4">Interactive Three-Phase Calculator</h2>
+                <p class="text-xl text-gray-600">Analyze balanced and unbalanced three-phase systems with real-time calculations</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Input Panel -->
+                <div class="lg:col-span-1">
+                    <div class="bg-gray-50 rounded-2xl p-6 card-shadow">
+                        <h3 class="heading text-2xl font-semibold mb-6 text-gray-900">System Parameters</h3>
+                        
+                        <!-- System Type -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">System Type</label>
+                            <select id="systemType" class="w-full p-3 border border-gray-300 rounded-lg input-focus transition-all">
+                                <option value="balanced">Balanced System</option>
+                                <option value="unbalanced">Unbalanced System</option>
+                            </select>
+                        </div>
+
+                        <!-- Voltage Input -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Line Voltage (V)</label>
+                            <input type="number" id="lineVoltage" value="400" class="w-full p-3 border border-gray-300 rounded-lg input-focus transition-all" placeholder="400">
+                        </div>
+
+                        <!-- Frequency -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Frequency (Hz)</label>
+                            <input type="number" id="frequency" value="50" class="w-full p-3 border border-gray-300 rounded-lg input-focus transition-all" placeholder="50">
+                        </div>
+
+                        <!-- Load Configuration -->
+                        <div id="balancedLoad" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Resistance per phase (Ω)</label>
+                                <input type="number" id="resistance" value="20" class="w-full p-3 border border-gray-300 rounded-lg input-focus transition-all" placeholder="20">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Inductance per phase (H)</label>
+                                <input type="number" id="inductance" value="0.05" step="0.01" class="w-full p-3 border border-gray-300 rounded-lg input-focus transition-all" placeholder="0.05">
+                            </div>
+                        </div>
+
+                        <!-- Unbalanced Load Configuration -->
+                        <div id="unbalancedLoad" class="space-y-4 hidden">
+                            <h4 class="font-semibold text-gray-800">Phase R (Red)</h4>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="number" id="rResistance" value="25" placeholder="R (Ω)" class="p-2 border border-gray-300 rounded">
+                                <input type="number" id="rInductance" value="0.025" step="0.001" placeholder="L (H)" class="p-2 border border-gray-300 rounded">
+                            </div>
+                            
+                            <h4 class="font-semibold text-gray-800">Phase Y (Yellow)</h4>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="number" id="yResistance" value="50" placeholder="R (Ω)" class="p-2 border border-gray-300 rounded">
+                                <input type="number" id="yInductance" value="0.025" step="0.001" placeholder="L (H)" class="p-2 border border-gray-300 rounded">
+                            </div>
+                            
+                            <h4 class="font-semibold text-gray-800">Phase B (Blue)</h4>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="number" id="bResistance" value="50" placeholder="R (Ω)" class="p-2 border border-gray-300 rounded">
+                                <input type="number" id="bInductance" value="0.025" step="0.001" placeholder="L (H)" class="p-2 border border-gray-300 rounded">
+                            </div>
+                        </div>
+
+                        <button onclick="calculateThreePhase()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors mt-6">
+                            Calculate System
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Panel -->
+                <div class="lg:col-span-2">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Calculations -->
+                        <div class="bg-white rounded-2xl p-6 card-shadow">
+                            <h3 class="heading text-xl font-semibold mb-4 text-gray-900">Calculated Values</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                    <span class="font-medium">Line Current (A)</span>
+                                    <span id="lineCurrent" class="text-blue-600 font-bold">-</span>
+                                </div>
+                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                    <span class="font-medium">Phase Current (A)</span>
+                                    <span id="phaseCurrent" class="text-blue-600 font-bold">-</span>
+                                </div>
+                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                    <span class="font-medium">Active Power (kW)</span>
+                                    <span id="activePower" class="text-green-600 font-bold">-</span>
+                                </div>
+                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                    <span class="font-medium">Reactive Power (kVAR)</span>
+                                    <span id="reactivePower" class="text-orange-600 font-bold">-</span>
+                                </div>
+                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                    <span class="font-medium">Apparent Power (kVA)</span>
+                                    <span id="apparentPower" class="text-purple-600 font-bold">-</span>
+                                </div>
+                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                    <span class="font-medium">Power Factor</span>
+                                    <span id="powerFactor" class="text-red-600 font-bold">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Power Triangle Chart -->
+                        <div class="bg-white rounded-2xl p-6 card-shadow">
+                            <h3 class="heading text-xl font-semibold mb-4 text-gray-900">Power Triangle</h3>
+                            <div id="powerTriangleChart" class="h-64"></div>
+                        </div>
+
+                        <!-- Waveform Chart -->
+                        <div class="md:col-span-2 bg-white rounded-2xl p-6 card-shadow">
+                            <h3 class="heading text-xl font-semibold mb-4 text-gray-900">Voltage & Current Waveforms</h3>
+                            <div id="waveformChart" class="h-80"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Theory Section -->
+    <section id="theory" class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="heading text-4xl font-bold text-gray-900 mb-4">Three-Phase Systems Theory</h2>
+                <p class="text-xl text-gray-600">Understanding the fundamentals of balanced and unbalanced three-phase power systems</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Balanced Systems -->
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-4">
+                        <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="heading text-xl font-semibold mb-3 text-gray-900">Balanced Systems</h3>
+                    <p class="text-gray-600 mb-4">In balanced three-phase systems, all phases have equal magnitudes and 120° phase displacement. Analysis can be simplified using single-phase equivalent circuits.</p>
+                    <div class="text-sm text-gray-500">
+                        <p><strong>Key Formulas:</strong></p>
+                        <p>• V<sub>L</sub> = √3 × V<sub>ph</sub></p>
+                        <p>• P = √3 × V<sub>L</sub> × I<sub>L</sub> × cos(φ)</p>
+                    </div>
+                </div>
+
+                <!-- Unbalanced Systems -->
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mb-4">
+                        <svg class="w-8 h-8 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="heading text-xl font-semibold mb-3 text-gray-900">Unbalanced Systems</h3>
+                    <p class="text-gray-600 mb-4">Unbalanced systems require individual phase analysis due to unequal impedances and currents. Neutral current may exist, requiring careful analysis.</p>
+                    <div class="text-sm text-gray-500">
+                        <p><strong>Analysis Methods:</strong></p>
+                        <p>• Symmetrical components</p>
+                        <p>• Per-phase analysis</p>
+                        <p>• Neutral current calculation</p>
+                    </div>
+                </div>
+
+                <!-- Power Calculations -->
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="heading text-xl font-semibold mb-3 text-gray-900">Power Calculations</h3>
+                    <p class="text-gray-600 mb-4">Understanding active, reactive, and apparent power relationships through the power triangle concept and power factor analysis.</p>
+                    <div class="text-sm text-gray-500">
+                        <p><strong>Power Triangle:</strong></p>
+                        <p>• S² = P² + Q²</p>
+                        <p>• PF = P/S = cos(φ)</p>
+                        <p>• Q = S × sin(φ)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Theory -->
+            <div class="mt-12 bg-white rounded-2xl p-8 card-shadow">
+                <h3 class="heading text-2xl font-semibold mb-6 text-gray-900">Comprehensive Analysis</h3>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="font-semibold text-lg mb-4 text-blue-600">Balanced System Analysis</h4>
+                        <p class="text-gray-600 mb-4">In a balanced three-phase system, the voltages and currents in all three phases are equal in magnitude and displaced by 120° from each other. This symmetry allows for simplified analysis using a single-phase equivalent circuit.</p>
+                        <p class="text-gray-600 mb-4">The key relationships are:</p>
+                        <ul class="list-disc list-inside text-gray-600 space-y-1">
+                            <li>Line voltage = √3 × Phase voltage (for Y-connection)</li>
+                            <li>Line current = Phase current (for Y-connection)</li>
+                            <li>Total power = 3 × Phase power = √3 × V<sub>L</sub> × I<sub>L</sub> × cos(φ)</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-lg mb-4 text-orange-600">Unbalanced System Challenges</h4>
+                        <p class="text-gray-600 mb-4">Unbalanced systems occur when the loads or source voltages are not equal across all three phases. This can result from:</p>
+                        <ul class="list-disc list-inside text-gray-600 space-y-1 mb-4">
+                            <li>Unequal single-phase loads connected to a three-phase system</li>
+                            <li>Fault conditions or phase failures</li>
+                            <li>Asymmetrical system configurations</li>
+                        </ul>
+                        <p class="text-gray-600">Analysis requires consideration of each phase individually, and neutral current may flow in four-wire systems.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h3 class="heading text-2xl font-semibold mb-4">Electric Power Systems Lab</h3>
+                <p class="text-gray-400 mb-6">Interactive tools for electrical engineering education and professional analysis</p>
+                <div class="flex justify-center space-x-8">
+                    <a href="index.html" class="text-blue-400 hover:text-blue-300 transition-colors">Three-Phase Systems</a>
+                    <a href="power-factor.html" class="text-gray-400 hover:text-white transition-colors">Power Factor Correction</a>
+                    <a href="transformer.html" class="text-gray-400 hover:text-white transition-colors">Transformer Testing</a>
+                </div>
+                <div class="mt-8 pt-8 border-t border-gray-700">
+                    <p class="text-gray-500">&copy; 2024 Electric Power Systems Lab. Educational tool for electrical engineering studies.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>
